@@ -1,0 +1,54 @@
+# 观影三件套（PanSou × CloudSaver × TaoSync）一键联动 Docker Compose 编排
+# 使用前请先从各自仓库 Releases 下载对应的离线镜像 .tar 包并执行 docker load -i 导入，
+# 并在 ./data/cloudsaver/config/env 中配置随机生成的 JWT_SECRET（可复制 .env.example 修改）。
+
+services:
+  pansou:
+    image: pansou-flynas-custom:2026.11.14-amd64
+    container_name: pansou
+    restart: unless-stopped
+    ports:
+      - "8088:80"
+    environment:
+      - TZ=Asia/Shanghai
+    volumes:
+      - ./data/pansou:/app/data
+    networks:
+      - media-suite-net
+
+  cloudsaver:
+    image: cloudsaver:fnos-20261114-r5
+    container_name: cloudsaver
+    restart: unless-stopped
+    depends_on:
+      - pansou
+      - taosync
+    ports:
+      - "8008:8008"
+    environment:
+      - TZ=Asia/Shanghai
+    volumes:
+      - ./data/cloudsaver/data:/app/data
+      - ./data/cloudsaver/config:/app/config
+    networks:
+      - media-suite-net
+
+  taosync:
+    image: taosync-fnos:2026-11-09
+    container_name: taosync
+    restart: unless-stopped
+    ports:
+      - "8023:8023"
+    environment:
+      - TZ=Asia/Shanghai
+    volumes:
+      - ./data/taosync:/app/data
+      # 如需将 OpenList/AList 中的网盘目录同步至 NAS 本地媒体库，请取消下方注释并替换为实际宿主机目录：
+      # - /vol1/1000/Media:/media
+    networks:
+      - media-suite-net
+
+networks:
+  media-suite-net:
+    name: media-suite-net
+    driver: bridge

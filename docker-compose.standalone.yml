@@ -1,0 +1,12 @@
+services:
+  cloudsaver:
+    image: cloudsaver:fnos-20261114-r5
+    container_name: cloudsaver
+    restart: unless-stopped
+    ports:
+      - "8008:8008"
+    environment:
+      - TZ=Asia/Shanghai
+    volumes:
+      - ./data/cloudsaver/data:/app/data
+      - ./data/cloudsaver/config:/app/config
